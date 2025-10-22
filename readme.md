@@ -102,12 +102,3 @@ exit
 
 The client program will terminate, and the server will log the disconnection but remain running to serve other potential clients.
 
-3. Key Design Notes
-
-TCP Protocol: The application uses TCP (Transmission Control Protocol) to ensure reliable, ordered delivery of the prefix request and the word list response.
-
-Concurrency: The server handles each new client connection in a separate thread, allowing multiple users to connect and request prefix matches simultaneously.
-
-Kill Command: The client program uses the word exit (case-insensitive) to signal the server to close that specific socket connection.
-
-Case-Insensitive Search: The server performs a case-insensitive search for matching prefixes.

@@ -1,3 +1,8 @@
+/**
+ * COMP 3533 Lab 5 - TCP Client-Server Application
+ * Marusia Luciuk (201437567)
+ * PrefixMatchServer.java
+ */
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
@@ -6,7 +11,7 @@ import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.net.ServerSocket;
 import java.net.Socket;
-import java.net.SocketTimeoutException; // New import for specific exception
+import java.net.SocketTimeoutException; 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -18,21 +23,19 @@ import java.util.stream.Collectors;
 public class PrefixMatchServer {
 
     private final List<String> wordRepository;
-    // CRITICAL: Ensure this port matches the client's port.
     private static final int PORT = 5001; 
     private static final String EXIT_COMMAND = "exit";
     private static final String WORD_FILE_NAME = "words.txt";
     private static final int SOCKET_READ_TIMEOUT = 180000; // 3 minutes timeout for reading
 
     public PrefixMatchServer() {
-        // Attempt to load words from the file
+        // load words from the file
         this.wordRepository = loadWordsFromFile();
         if (wordRepository.isEmpty()) {
-            // This is the check to see if loading failed.
+            // check to see if loading failed.
             System.err.println("CRITICAL: Word repository is empty or failed to load. Server shutting down.");
             System.err.println("Check 1: Is '" + WORD_FILE_NAME + "' in the same directory?");
             System.err.println("Check 2: Does the file contain words?");
-            // We should not proceed if the core data is missing.
             System.exit(1); 
         } else {
             System.out.println("Loaded " + wordRepository.size() + " words from " + WORD_FILE_NAME + ".");
@@ -47,10 +50,9 @@ public class PrefixMatchServer {
         List<String> words = new ArrayList<>();
         File file = new File(WORD_FILE_NAME);
 
-        // Check for file existence before trying to read
         if (!file.exists()) {
              System.err.println("Error: The word file '" + WORD_FILE_NAME + "' was not found at: " + file.getAbsolutePath());
-             return words; // Return empty list on failure
+             return words; // return empty list on failure
         }
 
         try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
@@ -64,7 +66,7 @@ public class PrefixMatchServer {
         } catch (IOException e) {
             System.err.println("Error reading the word file: " + e.getMessage());
             e.printStackTrace();
-            return new ArrayList<>(); // Return empty list on I/O error
+            return new ArrayList<>(); // return empty list on I/O error
         }
         return words;
     }
@@ -79,29 +81,29 @@ public class PrefixMatchServer {
         if (prefix == null || prefix.trim().isEmpty()) {
             return "";
         }
-        // Case-insensitive matching
+        // case-insensitive matching
         final String lowerCasePrefix = prefix.trim().toLowerCase();
 
-        // Use Java Stream API to efficiently filter and join matches
+        // java stream API to efficiently filter and join matches
         String result = wordRepository.stream()
             .filter(word -> word.toLowerCase().startsWith(lowerCasePrefix))
             .collect(Collectors.joining(", "));
             
-        // Added log for debugging on server side
+        // added log for debugging on server side
         System.out.println("Prefix: '" + prefix + "', Matches: " + (result.isEmpty() ? "(No matches)" : result.split(", ").length + " found."));
         
         return result;
     }
 
     /**
-     * Handles the communication with a single client socket in its own thread.
+     * handles the communication with a single client socket in its own thread.
      */
     private void handleClient(Socket clientSocket) {
         String clientAddress = clientSocket.getInetAddress().getHostAddress() + ":" + clientSocket.getPort();
         System.out.println("\nClient connected: " + clientAddress);
 
         try {
-            // Set a read timeout to prevent permanent blocking
+            // set a read timeout to prevent permanent blocking
             clientSocket.setSoTimeout(SOCKET_READ_TIMEOUT);
             
             try (
@@ -119,15 +121,15 @@ public class PrefixMatchServer {
                     
                     String matches = findPrefixMatches(clientPrefix);
                     
-                    // Send the comma-separated string back to the client
+                    // send the comma-separated string back to the client
                     out.println(matches);
                 }
             }
         } catch (SocketTimeoutException e) {
-            // Specific handling for a timeout, which means the client stopped sending data
+            // handling for a timeout (client stopped sending data)
             System.err.println("Client " + clientAddress + " timed out. Closing connection.");
         } catch (IOException e) {
-            // Log connection closed or general I/O error
+            // log connection closed or general I/O error
             System.err.println("Error handling client " + clientAddress + ": " + e.getMessage());
         } finally {
             try {
@@ -142,7 +144,7 @@ public class PrefixMatchServer {
     }
 
     /**
-     * Starts the TCP server, listening for client connections.
+     * starts the TCP server, listening for client connections.
      */
     public void start() {
         System.out.println("Starting Prefix Match Server on port " + PORT + "...");
@@ -150,9 +152,9 @@ public class PrefixMatchServer {
             System.out.println("Server listening. Waiting for clients...");
 
             while (true) {
-                // Wait for a client connection
+                // wait for a client connection
                 Socket clientSocket = serverSocket.accept();
-                // Handle the client in a new thread
+                // handle the client in a new thread
                 new Thread(() -> handleClient(clientSocket)).start();
             }
 

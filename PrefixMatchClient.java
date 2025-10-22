@@ -1,7 +1,11 @@
+/**
+ * COMP 3533 Lab 5 - TCP Client-Server Application
+ * Marusia Luciuk (201437567)
+ * PrefixMatchClient.java
+ */
 import java.io.*;
 import java.net.Socket;
 import java.net.UnknownHostException;
-// Removed unused import: import java.util.Scanner; 
 
 /**
  * PrefixMatchClient - a TCP client that connects to the server, sends word 
@@ -24,7 +28,7 @@ public class PrefixMatchClient {
             PrintWriter out = new PrintWriter(socket.getOutputStream(), true); 
             BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
             
-            // Replaced Scanner with BufferedReader for consistent line-based input
+            // BufferedReader for consistent line-based input
             BufferedReader console = new BufferedReader(new InputStreamReader(System.in))
         ) {
             System.out.println("Connection established! Type a word prefix or type '" + EXIT_COMMAND + "' to quit.");
@@ -35,18 +39,17 @@ public class PrefixMatchClient {
                 System.out.print("\nEnter prefix: ");
                 
                 // read input from the buffered console input stream
-                // readLine() from BufferedReader is more reliable than Scanner for console input loops
                 userInput = console.readLine();
                 
                 if (userInput == null) {
-                    out.println(EXIT_COMMAND); // EOF reached (e.g., Ctrl+D)
+                    out.println(EXIT_COMMAND); 
                     break;
                 }
                 
                 userInput = userInput.trim();
 
                 if (userInput.equalsIgnoreCase(EXIT_COMMAND)) {
-                    out.println(EXIT_COMMAND); // Notify server of disconnection
+                    out.println(EXIT_COMMAND); // notify server of disconnection
                     break;
                 }
                 
